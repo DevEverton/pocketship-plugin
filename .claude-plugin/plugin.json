@@ -1,0 +1,22 @@
+{
+  "name": "pocketship",
+  "version": "0.1.1",
+  "description": "Ship local Ad Hoc iOS test builds from your Mac to your registered iPhone right from your AI coding agent — signed with your own Apple Developer account.",
+  "author": {
+    "name": "Moby Soluções em Aplicativos Mobile",
+    "email": "support@pocketship.build",
+    "url": "https://pocketship.build"
+  },
+  "homepage": "https://pocketship.build",
+  "repository": "https://github.com/DevEverton/pocketship-plugin",
+  "license": "MIT",
+  "keywords": [
+    "ios",
+    "xcode",
+    "ad-hoc",
+    "mcp",
+    "mobile",
+    "iphone",
+    "pocketship"
+  ]
+}

@@ -1,0 +1,3 @@
+[mcp_servers.pocketship]
+command = "npx"
+args = ["-y", "@pocketship/mcp"]

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.DevEverton/pocketship",
+  "title": "PocketShip",
+  "description": "Ship local Ad Hoc iOS test builds from Mac to registered iPhones and inspect iPhone bug reports.",
+  "version": "0.1.1",
+  "websiteUrl": "https://pocketship.build",
+  "repository": {
+    "url": "https://github.com/DevEverton/pocketship-plugin",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@pocketship/mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}
