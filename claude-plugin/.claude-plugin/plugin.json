@@ -1,5 +1,6 @@
 {
   "name": "pocketship",
+  "displayName": "PocketShip",
   "version": "0.1.1",
   "description": "Ship local Ad Hoc iOS test builds from your Mac to your registered iPhone right from your AI coding agent — signed with your own Apple Developer account.",
   "author": {
@@ -8,6 +9,10 @@
     "url": "https://pocketship.build"
   },
   "homepage": "https://pocketship.build",
+  "documentationUrl": "https://pocketship.build/docs",
+  "privacyPolicyUrl": "https://pocketship.build/privacy",
+  "termsOfServiceUrl": "https://pocketship.build/terms",
+  "supportUrl": "https://github.com/DevEverton/pocketship-plugin/issues",
   "repository": "https://github.com/DevEverton/pocketship-plugin",
   "license": "MIT",
   "keywords": [
