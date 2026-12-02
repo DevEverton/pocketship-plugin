@@ -1,6 +1,6 @@
-# PocketShip Plugin & MCP Connector
+# PocketShip for Claude
 
-Official agent plugin, skill, and [Model Context Protocol (MCP)](https://modelcontextprotocol.io) manifest for **[PocketShip](https://pocketship.build)** — Ad Hoc iOS test build distribution for AI coding agents.
+Official Claude skill plugin for **[PocketShip](https://pocketship.build)** — Ad Hoc iOS test build distribution for AI coding agents.
 
 Build and sign locally on your Mac with your own Apple Developer account, then install on your registered iPhone from anywhere — skipping the TestFlight wait during development.
 
@@ -8,7 +8,7 @@ Build and sign locally on your Mac with your own Apple Developer account, then i
 
 1. macOS with Xcode and Node.js 20+
 2. Your own Apple Developer account (`$99/yr`) with your iPhones registered to it
-3. Install the CLI and sign in once on your Mac:
+3. Install the PocketShip CLI and sign in once on your Mac:
 
 ```bash
 npm install -g pocketship
@@ -19,58 +19,20 @@ pocketship init
 
 Get your personal API token at [pocketship.build](https://pocketship.build) under **Settings → API tokens**.
 
-## Install for Your Agent
+## What This Skill Teaches Claude
 
-### Claude Code
-
-```bash
-claude mcp add -s user pocketship -- npx -y @pocketship/mcp
-```
-
-Or install this plugin bundle directly once approved in the official Claude Plugin Directory:
-
-```bash
-claude plugin install pocketship
-```
-
-### OpenAI Codex (`~/.codex/config.toml`)
-
-```toml
-[mcp_servers.pocketship]
-command = "npx"
-args = ["-y", "@pocketship/mcp"]
-```
-
-### OpenBot, GrokBot, Muse, Dot, Antigravity & Any Stdio MCP Client
-
-```json
-{
-  "mcpServers": {
-    "pocketship": {
-      "command": "npx",
-      "args": ["-y", "@pocketship/mcp"]
-    }
-  }
-}
-```
-
-## MCP Tools Included
-
-| Tool | What it does |
-| --- | --- |
-| `ship_ios_preview` | Compiles your local Xcode working tree on your Mac, signs an Ad Hoc test build with your Apple Developer account, uploads the `.ipa`, pushes a notification to your registered iPhone, and returns the install link (or structured Swift/Xcode compiler errors if the build fails). |
-| `list_ios_projects` | Discovers `.pocketship.json` and Xcode projects on your Mac. |
-| `get_latest_builds` | Lists recent builds and install links across your registered apps. |
-| `get_iphone_feedback` | Reads bug notes and attached screenshots sent from your iPhone. |
-| `reply_to_feedback` | Posts an agent reply and status update back onto your iPhone build card. |
+- **Local Ad Hoc iOS builds from any working tree or branch:** Runs `pocketship push --json` on your Mac to compile, sign with your Apple Developer certificate, upload the `.ipa` to `api.pocketship.build`, and push a one-tap install notification to your registered iPhone — without committing or waiting on TestFlight.
+- **Automatic Swift/Xcode self-healing:** Parses structured compiler diagnostics returned by `pocketship push --json` and retries fixes automatically.
+- **Closed-loop iPhone bug feedback:** Reads bug notes and screenshots sent from your iPhone via `pocketship feedback --json`, fixes the code, ships the next build, and replies directly to your iPhone build card via `pocketship feedback reply`.
 
 ## Links
 
 - Website: [https://pocketship.build](https://pocketship.build)
-- Quickstart & MCP Docs: [https://pocketship.build/docs](https://pocketship.build/docs)
-- npm CLI: [pocketship](https://www.npmjs.com/package/pocketship)
-- npm MCP Server: [@pocketship/mcp](https://www.npmjs.com/package/@pocketship/mcp)
-- Support: `support@pocketship.build`
+- Documentation: [https://pocketship.build/docs](https://pocketship.build/docs)
+- CLI Package: [pocketship on npm](https://www.npmjs.com/package/pocketship)
+- Privacy Policy: [https://pocketship.build/privacy](https://pocketship.build/privacy)
+- Terms of Service: [https://pocketship.build/terms](https://pocketship.build/terms)
+- Support: [GitHub Issues](https://github.com/DevEverton/pocketship-plugin/issues) · `support@pocketship.build`
 
 ## License
 
