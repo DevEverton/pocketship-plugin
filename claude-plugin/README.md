@@ -21,9 +21,9 @@ Get your personal API token at [pocketship.build](https://pocketship.build) unde
 
 ## What This Skill Teaches Claude
 
-- **Local Ad Hoc iOS builds from any working tree or branch:** Runs `pocketship push --json` on your Mac to compile, sign with your Apple Developer certificate, upload the `.ipa` to `api.pocketship.build`, and push a one-tap install notification to your registered iPhone — without committing or waiting on TestFlight.
-- **Automatic Swift/Xcode self-healing:** Parses structured compiler diagnostics returned by `pocketship push --json` and retries fixes automatically.
-- **Closed-loop iPhone bug feedback:** Reads bug notes and screenshots sent from your iPhone via `pocketship feedback --json`, fixes the code, ships the next build, and replies directly to your iPhone build card via `pocketship feedback reply`.
+- **On-demand local Ad Hoc iOS builds:** When you ask Claude to ship a build, it runs `POCKETSHIP_AUTO_WATCH=0 pocketship push --json` in the foreground on your Mac to compile, sign with your Apple Developer certificate, upload the `.ipa` to `api.pocketship.build`, and notify your registered iPhone — without starting background daemons or waiting on TestFlight.
+- **Structured Swift/Xcode error recovery:** Parses structured compiler diagnostics returned by `pocketship push --json` so Claude can fix compiler errors within your requested build.
+- **On-demand iPhone bug feedback:** When you ask Claude to check feedback, it reads bug notes and screenshots via `pocketship feedback --json`, applies your requested fix, and replies via `pocketship feedback reply`.
 
 ## Links
 

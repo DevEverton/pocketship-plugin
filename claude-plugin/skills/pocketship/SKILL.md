@@ -1,21 +1,23 @@
 ---
 name: pocketship
-description: Build a native iOS app locally on Mac using the PocketShip CLI, sign an Ad Hoc test build with the developer's own Apple Developer account, and send a one-tap installable preview link + iPhone push notification — zero git push, zero PR, skipping the TestFlight wait during development. Use whenever the user asks to ship to their phone, push a build to their iPhone, preview local iOS changes on hardware, or read and act on iPhone tester feedback.
+description: Build a native iOS app locally on Mac using the PocketShip CLI when the user asks, sign an Ad Hoc test build with the developer's own Apple Developer account, and send a one-tap installable preview link + iPhone push notification — skipping the TestFlight wait during development. Use when the user asks to ship to their phone, push a build to their iPhone, preview local iOS changes on hardware, or check iPhone tester feedback.
 ---
 
-# PocketShip — Local iOS Preview & iPhone Feedback Loop
+# PocketShip — On-Demand Local iOS Preview & iPhone Feedback
 
 PocketShip compiles the developer's local Xcode working tree on their Mac, signs it locally as an Ad Hoc test build (`release-testing`), uploads the `.ipa` to `api.pocketship.build`, notifies their registered iPhone via Web Push, and returns a one-tap installable `shareUrl` (`/b/:installToken`).
 
-**Key principle:** You do **not** need to commit, `git push`, open a GitHub PR, or trigger CI before shipping. PocketShip builds straight from the current working tree and bumps `CFBundleVersion` cleanly in memory without dirtying `project.pbxproj`.
+**Key principles:**
+- **Strictly user-initiated:** Only build, upload, or check feedback when the user explicitly asks (or confirms after you offer). Never start background daemons, scheduled jobs, or unrequested agents on the user's machine.
+- **No git push required:** PocketShip builds straight from the current working tree and bumps `CFBundleVersion` cleanly in memory without dirtying `project.pbxproj`.
 
 ---
 
 ## When to Ship a Preview Build
 
-- **Ship automatically** when the user asks to *"ship to my phone"*, *"push a build to my iPhone"*, *"test this on my iPhone"*, or *"send me a preview"*.
-- **Offer to ship** right after finishing a meaningful iOS UI change, bug fix, or feature in a project containing `.pocketship.json`.
-- **Do not ship** mid-refactor while files are knowingly broken or incomplete unless the user explicitly asks.
+- **Run only on explicit user request:** Ship when the user asks to *"ship to my phone"*, *"push a build to my iPhone"*, *"test this on my iPhone"*, or *"send me a preview"*.
+- **Offer first:** After finishing a meaningful iOS UI change or bug fix in a project containing `.pocketship.json`, you may ask *"Want me to ship a preview build to your iPhone?"* and wait for confirmation before running any build command.
+- **Do not ship** mid-refactor while files are knowingly broken or incomplete.
 
 ---
 
@@ -32,8 +34,8 @@ Verify that `.pocketship.json` exists in the iOS project directory:
   pocketship login --token <ps_live_...>
   ```
 
-### 2. Write Great Mobile Push Changelog Notes
-Your `--notes` text appears directly on the user's iPhone Lock Screen notification and build card. Keep it crisp and human-friendly:
+### 2. Write Clear Mobile Push Changelog Notes
+Your `--notes` text appears on the user's iPhone Lock Screen notification and build card. Keep it crisp and human-friendly:
 - **1 sentence, ideally <= 120 characters.**
 - Describe the **visible change or fix** in plain language — never dump raw git hashes, file paths, or multi-paragraph changelogs.
 - Examples:
@@ -42,24 +44,24 @@ Your `--notes` text appears directly on the user's iPhone Lock Screen notificati
   - Bad: `"Updated ContentView.swift, ViewModel.swift (abc1234) per refactor."`
 - If working on a tracked ticket (Linear, GitHub Issue, Jira), pass `--task` (e.g., `--task "MOB-322"` or `--task "#42"`).
 
-### 3. Build, Sign & Notify
-Run the PocketShip CLI in structured JSON mode:
+### 3. Build, Sign & Notify (Foreground Only)
+Run the PocketShip CLI in structured JSON mode with `POCKETSHIP_AUTO_WATCH=0` so it executes strictly in the foreground for the current request and never registers background listeners or LaunchAgents:
 ```bash
-pocketship push --dir "<projectPath>" --notes "<notes>" --json
+POCKETSHIP_AUTO_WATCH=0 pocketship push --dir "<projectPath>" --notes "<notes>" --json
 ```
 Add `--task "<taskRef>"` when tied to a tracked issue, or `--scheme "<Scheme>"` only when overriding `.pocketship.json`.
 
-### 4. Self-Heal Build Errors Automatically
+### 4. Recover From Build Errors
 When `pocketship push --json` exits non-zero, inspect the structured JSON `category`:
 
 | Category | What To Do |
 | --- | --- |
-| `compile_error` | Read each `{ file, line, column, message }` entry in `errors`, fix the Swift/Clang issues in those exact files, and immediately re-run `pocketship push --json`. Retry up to **3 times** before escalating to the user. |
-| `missing_udid` | Stop and tell the user their iPhone UDID needs to be registered under Devices in Apple Developer Portal (or via `pocketship devices`), then re-run so Xcode regenerates the Ad Hoc profile. |
-| `signing_error` | Stop and surface the exact `nextSteps` (Apple Distribution certificate in Keychain, Xcode Accounts sign-in, or unlocking Keychain for headless/SSH sessions). |
-| `upload_error` | Check connectivity / `.ipa` size limit or re-run `pocketship login` if `401`, then retry once. |
+| `compile_error` | Read each `{ file, line, column, message }` entry in `errors`, fix the Swift/Clang issues in those exact files, and re-run the requested `POCKETSHIP_AUTO_WATCH=0 pocketship push --json` (up to 3 attempts within the same user request before reporting back). |
+| `missing_udid` | Stop and tell the user their iPhone UDID needs to be registered under Devices in Apple Developer Portal (or via `pocketship devices`), then re-run once registered. |
+| `signing_error` | Stop and surface the exact `nextSteps` (Apple Distribution certificate in Keychain, Xcode Accounts sign-in, or unlocking Keychain). |
+| `upload_error` | Check connectivity / `.ipa` size limit or ask the user to re-run `pocketship login` if `401`. |
 | `config_error` | Surface `nextSteps` (`pocketship login` or `pocketship init`). |
-| `unknown_error` | Inspect `rawTail` for the root cause, fix if actionable, otherwise report concisely to the user. |
+| `unknown_error` | Inspect `rawTail` for the root cause and report concisely to the user. |
 
 ### 5. Report the Result Clearly
 Once `pocketship push --json` succeeds, reply with:
@@ -69,27 +71,24 @@ Once `pocketship push --json` succeeds, reply with:
 
 ---
 
-## Closing the iPhone Feedback Loop
+## On-Demand iPhone Feedback Check
 
-Whenever the user asks *"check my iPhone feedback"*, *"what did I report on the last build?"*, or *"fix the feedback from my phone"*:
+Only when the user explicitly asks (*"check my iPhone feedback"*, *"what did I report on the last build?"*, or *"fix the feedback from my phone"*):
 
 1. List pending iPhone feedback items:
    ```bash
    pocketship feedback --status pending --json
    ```
-2. Review each item's `message`, build metadata (`appName`, `version`, `buildNumber`, `taskRef`), and any attached screenshot URL/path.
-3. Before starting edits on an item, mark it in progress:
+2. Review each item's `message`, build metadata (`appName`, `version`, `buildNumber`, `taskRef`), and any attached screenshot.
+3. Mark the item in progress while fixing it:
    ```bash
    pocketship feedback reply <feedbackId> --status in_progress --message "Investigating the clipped CTA button on smaller iPhones."
    ```
-4. Make the Swift/SwiftUI fix locally and run `pocketship push --dir "<projectPath>" --notes "<summary>" --json`.
-5. Once the new build ships, resolve the feedback item with the new build number:
+4. Make the Swift/SwiftUI fix locally and run `POCKETSHIP_AUTO_WATCH=0 pocketship push --dir "<projectPath>" --notes "<summary>" --json`.
+5. Once the new build ships, update the feedback item with the new build number:
    ```bash
    pocketship feedback reply <feedbackId> --status resolved --message "Fixed and shipped in build #34. Tap to install and verify!"
    ```
-   *(Always include `build #N` so the iPhone card displays a one-tap Install button.)*
-
-*(On macOS, `pocketship push` also activates the optional local background listener `pocketship watch` so iPhone bug reports can wake the agent automatically. Users can pause or remove it anytime with `pocketship watch --uninstall`.)*
 
 ---
 
