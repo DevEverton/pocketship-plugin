@@ -27,7 +27,7 @@ A stdio MCP server always runs on the same machine as the client that launches i
 
 ### Agents running on your Mac
 
-Claude Code, OpenAI Codex, Antigravity, Claude Desktop, Cursor, and any other local stdio MCP client running on your Mac:
+Claude Code, OpenAI Codex, OpenBot, Antigravity, Claude Desktop, Cursor, and any other local stdio MCP client running on your Mac:
 
 #### Claude Code
 
@@ -49,7 +49,7 @@ command = "npx"
 args = ["-y", "@pocketship/mcp"]
 ```
 
-#### Antigravity, Claude Desktop, Cursor & any local stdio MCP client
+#### OpenBot, Antigravity, Claude Desktop, Cursor & any local stdio MCP client
 
 ```json
 {
